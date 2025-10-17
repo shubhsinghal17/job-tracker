@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  careersUrl  String
+  location    String
+  logoUrl     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastScraped DateTime?
+  
+  jobs Job[]
+  
+  @@map("companies")
+}
+
+model Job {
+  id          String   @id @default(cuid())
+  title       String
+  location    String
+  department  String?
+  experience  String?
+  description String?
+  applyUrl    String
+  postedDate  DateTime?
+  scrapedAt   DateTime @default(now())
+  isActive    Boolean  @default(true)
+  
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  // Prevent duplicate jobs
+  @@unique([companyId, title, location])
+  @@map("jobs")
+}
